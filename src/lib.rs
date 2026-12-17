@@ -7,8 +7,13 @@
 //! no decryption anywhere in this crate.
 #![allow(clippy::missing_errors_doc)]
 
+pub mod cli;
 pub mod core;
+pub mod formats;
+pub mod fs;
 pub mod net;
+pub mod report;
+pub mod util;
 
 pub use core::{Error, Result};
 
