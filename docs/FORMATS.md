@@ -34,3 +34,11 @@ Unknown keys are preserved verbatim.
 Plaintext metadata written by a homebrew build: `\0PSF` magic, a key
 table and a data table. `ps4rs inspect-sfo <file>` prints every entry;
 text values are shown as text, 32-bit integers as numbers.
+
+## Development `.pkg` packages
+
+`ps4rs pkg create <dir> <out.pkg> --title-id CUSA12345 --name "My Homebrew"`
+packs a build directory into an unsigned, unencrypted development package
+(header, entry table with per-file SHA-256, name table, aligned file bodies,
+trailer digest; `sce_sys/param.sfo` generated when missing). See
+[PKG.md](PKG.md) for the layout and scope.
