@@ -7,6 +7,7 @@
 //! no decryption anywhere in this crate.
 #![allow(clippy::missing_errors_doc)]
 
+pub mod catalog;
 pub mod cli;
 pub mod console;
 pub mod core;
@@ -18,6 +19,7 @@ pub mod media;
 pub mod net;
 pub mod paths;
 pub mod pkg;
+pub mod planner;
 pub mod report;
 pub mod text;
 pub mod time;
