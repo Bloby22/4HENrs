@@ -80,6 +80,7 @@ ps4rs probe <host:port>
 ├── src/
 │   ├── lib.rs        # crate root, re-exports core + net
 │   ├── main.rs       # the `ps4rs` command line binary
+│   ├── catalog/      # searchable JSON catalog of the game library
 │   ├── cli/          # --help text and output formatting
 │   ├── console/      # model numbers (CUH-xxxx), storage capacity reports
 │   ├── core/         # title IDs, firmware, ELF/PKG headers, checksums,
@@ -87,9 +88,12 @@ ps4rs probe <host:port>
 │   ├── diagnostics/  # health checks and installed-title inventory
 │   ├── formats/      # param.sfo metadata reader
 │   ├── fs/           # directory walks (walkdir), backup rotation plans
+│   ├── inventory/    # library scans, size totals, duplicate detection
 │   ├── media/        # screenshot PNG headers and capture file naming
 │   ├── net/          # LAN probing (TCP banner) + subnet discovery helpers
 │   ├── paths/        # backup folder layout, safe relative paths
+│   ├── pkg/          # create, list and verify unsigned dev .pkg files
+│   ├── planner/      # job planning with priorities and dependencies
 │   ├── report/       # JSON reports (serde / serde_json)
 │   ├── text/         # slugs, whitespace, character-safe truncation
 │   ├── time/         # durations and UTC file-name timestamps
