@@ -1,21 +1,3 @@
-"""Optional Discord companion for 4HEN-RS.
-
-Exposes a small, read-only subset of the ``ps4rs`` CLI in Discord:
-
-- ``/title CUSA12345``      validate a PS4 title ID
-- ``/firmware 9.00 11.00``  compare two firmware versions
-- ``/about``                describe the toolkit and its scope
-
-Run it with::
-
-    pip install -r requirements.txt
-    cp discord/.env.example discord/.env   # then add your token
-    python -m discord.bot
-
-The bot never runs shell commands and never touches console files; every
-invocation goes through the allow-list in :mod:`discord.ps4rs_cli`.
-"""
-
 from __future__ import annotations
 
 import asyncio
