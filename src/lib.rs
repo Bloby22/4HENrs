@@ -17,6 +17,7 @@ pub mod inventory;
 pub mod media;
 pub mod net;
 pub mod paths;
+pub mod pkg;
 pub mod report;
 pub mod text;
 pub mod time;
