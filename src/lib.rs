@@ -8,11 +8,18 @@
 #![allow(clippy::missing_errors_doc)]
 
 pub mod cli;
+pub mod console;
 pub mod core;
+pub mod diagnostics;
 pub mod formats;
 pub mod fs;
+pub mod inventory;
+pub mod media;
 pub mod net;
+pub mod paths;
 pub mod report;
+pub mod text;
+pub mod time;
 pub mod util;
 
 pub use core::{Error, Result};
