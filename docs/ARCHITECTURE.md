@@ -13,6 +13,16 @@ subfolder packages, using six direct crates: `sha2`, `hex`, `base64`,
 | `src/net/` | The only module that touches the network: TCP connect + banner read, plus subnet candidate listing |
 | `src/report/` | JSON trophy reports (`serde` / `serde_json`) |
 | `src/util/` | SHA-256 (`sha2`), hex/base64 encodings, human-readable sizes |
+| `src/console/` | Console model numbers (`CUH-xxxx` families) and storage capacity reports |
+| `src/diagnostics/` | Health-check summaries and installed-title inventory totals |
+| `src/media/` | Screenshot PNG `IHDR` inspection (CRC-checked) and capture file naming |
+| `src/paths/` | Backup/export folder layout and traversal-safe relative paths |
+| `src/text/` | Slugs, whitespace normalisation, character-safe truncation |
+| `src/time/` | Duration format/parse and UTC file-name timestamps |
+| `src/catalog/` | Searchable JSON catalog built from an inventory scan |
+| `src/inventory/` | Library folder scans, classification, size totals, duplicates |
+| `src/pkg/` | Create, list and verify unsigned dev `.pkg` packages |
+| `src/planner/` | Job planning with priorities, dependencies and estimates |
 | `src/main.rs` | Thin `ps4rs` binary wiring the packages to subcommands |
 | `src/lib.rs` | Crate root re-exporting every `src/` package |
 
