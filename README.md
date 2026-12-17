@@ -70,33 +70,6 @@ ps4rs config init <path>
 ps4rs probe <host:port>
 ```
 
-## 🗂️ Layout
-
-```text
-4HEN-RS/
-├── src/
-│   ├── lib.rs        # crate root, re-exports core + net
-│   ├── main.rs       # the `ps4rs` command line binary
-│   ├── cli/          # --help text and output formatting
-│   ├── core/         # title IDs, firmware, ELF/PKG headers, checksums,
-│   │                 # save manifests, trophies, config, logs, scaffolding
-│   ├── formats/      # param.sfo metadata reader
-│   ├── fs/           # directory walks (walkdir), backup rotation plans
-│   ├── net/          # LAN probing (TCP banner) + subnet discovery helpers
-│   ├── report/       # JSON reports (serde / serde_json)
-│   └── util/         # SHA-256 (sha2), hex/base64, human-readable sizes
-├── tests/            # integration and CLI smoke tests
-├── docs/             # architecture, config, development, formats, roadmap
-├── config/           # default.toml (tracked) + local.toml (ignored)
-├── examples/         # example config and manifests
-├── .cargo/           # project-local Cargo config and aliases
-├── Justfile          # task runner recipes (just check, just test, ...)
-├── rustfmt.toml      # formatting rules
-├── Cargo.toml
-├── LICENSE           # GPL-3.0-or-later
-└── .github/workflows/ci.yml
-```
-
 ## 📚 Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
