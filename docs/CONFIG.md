@@ -1,7 +1,6 @@
 # Configuration
 
-ps4rs reads a small TOML-style config (parsed by `src/core/config.rs`,
-no external dependencies).
+ps4rs reads a small TOML-style config (parsed by `src/core/config.rs`).
 
 ## Files
 
