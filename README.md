@@ -8,7 +8,7 @@
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.84%2B-orange.svg?logo=rust)](https://www.rust-lang.org)
 [![Version](https://img.shields.io/badge/version-0.1.0-informational.svg)](Cargo.toml)
-[![Dependencies](https://img.shields.io/badge/dependencies-0-success.svg)](Cargo.toml)
+[![Dependencies](https://img.shields.io/badge/dependencies-6-blue.svg)](Cargo.toml)
 [![Unsafe](https://img.shields.io/badge/unsafe-forbidden-red.svg)](Cargo.toml)
 [![Last commit](https://img.shields.io/github/last-commit/Bloby22/4HEN-RS.svg)](https://github.com/Bloby22/4HEN-RS/commits/main)
 [![Stars](https://img.shields.io/github/stars/Bloby22/4HEN-RS.svg?style=social)](https://github.com/Bloby22/4HEN-RS/stargazers)
@@ -26,16 +26,18 @@
 | --- | --- |
 | 🏷️ Title IDs | Parse and validate IDs like `CUSA12345` |
 | 🔢 Firmware | Parse and compare versions like `9.00` vs `11.00` |
-| 📦 Formats | Inspect ELF64 and plaintext PKG headers |
-| 🔐 Checksums | FNV-1a and CRC-32 for console files |
+| 📦 Formats | Inspect ELF64, plaintext PKG headers and `param.sfo` metadata |
+| 🔐 Checksums | FNV-1a, CRC-32 and SHA-256 (`sha2`) for console files |
+| 🗄️ Backups | List save-backup manifests and plan rotation (dry run) |
+| 🧾 Reports | Trophy lists as JSON (`serde` / `serde_json`) |
 | 💾 Saves | Create and verify save-backup manifests |
 | 🏆 Trophies | Parse trophy records |
 | 🛠️ Scaffolding | Generate a homebrew project skeleton |
 | 🌐 LAN probe | Read-only TCP connect + banner check on your own network |
 
-- **Zero external dependencies** — builds with the Rust standard library only
+- **6 direct packages** — `sha2`, `hex`, `base64`, `serde`, `serde_json`, `walkdir`
 - **`unsafe` forbidden** and Clippy pedantic lints enabled
-- **26 tests** covering the library and the CLI
+- **39 tests** covering the library and the CLI
 
 ## 🚀 Quick start
 
@@ -55,10 +57,14 @@ Requires Rust **1.84+** (edition 2021).
 ps4rs title validate CUSA12345
 ps4rs firmware compare 9.00 11.00
 ps4rs checksum <file>
+ps4rs sha256 <file>
 ps4rs inspect-elf <file>
 ps4rs inspect-pkg <file>
+ps4rs inspect-sfo <file>
 ps4rs manifest create <dir> <out.ps4manifest>
 ps4rs manifest verify <dir> <in.ps4manifest>
+ps4rs backup list <dir>
+ps4rs backup rotate <dir> <keep>
 ps4rs scaffold <name> <dir>
 ps4rs config init <path>
 ps4rs probe <host:port>
@@ -71,9 +77,14 @@ ps4rs probe <host:port>
 ├── src/
 │   ├── lib.rs        # crate root, re-exports core + net
 │   ├── main.rs       # the `ps4rs` command line binary
+│   ├── cli/          # --help text and output formatting
 │   ├── core/         # title IDs, firmware, ELF/PKG headers, checksums,
 │   │                 # save manifests, trophies, config, logs, scaffolding
-│   └── net/          # LAN service probing (TCP connect + banner read)
+│   ├── formats/      # param.sfo metadata reader
+│   ├── fs/           # directory walks (walkdir), backup rotation plans
+│   ├── net/          # LAN probing (TCP banner) + subnet discovery helpers
+│   ├── report/       # JSON reports (serde / serde_json)
+│   └── util/         # SHA-256 (sha2), hex/base64, human-readable sizes
 ├── tests/            # integration and CLI smoke tests
 ├── docs/             # architecture, config, development, formats, roadmap
 ├── config/           # default.toml (tracked) + local.toml (ignored)
