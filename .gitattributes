@@ -1,0 +1,35 @@
+# Normalize line endings for text files.
+* text=auto eol=lf
+
+# 4HENrs is a Rust project: make sure GitHub Linguist detects the
+# Rust sources in src/ and tests/ as the repository language.
+*.rs text linguist-language=Rust linguist-detectable=true
+src/**/*.rs linguist-language=Rust linguist-detectable=true
+tests/**/*.rs linguist-language=Rust linguist-detectable=true
+
+# Configuration files keep their own language.
+*.toml text linguist-language=TOML
+Cargo.toml linguist-language=TOML
+
+# Documentation and the optional Discord helper are not the main
+# language of this repository, so keep them out of the stats.
+*.md linguist-documentation
+docs/** linguist-documentation
+examples/** linguist-documentation
+discord/** linguist-documentation
+requirements.txt linguist-documentation
+
+# Generated files are not hand-written source.
+Cargo.lock linguist-generated
+*.lock linguist-generated
+
+# Binary console and image artifacts.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pkg binary
+*.sfo binary
+*.elf binary
+*.bin binary
