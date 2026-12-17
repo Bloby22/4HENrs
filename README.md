@@ -102,6 +102,8 @@ ps4rs probe <host:port>
 ├── docs/             # architecture, config, development, formats, roadmap
 ├── config/           # default.toml (tracked) + local.toml (ignored)
 ├── examples/         # example config and manifests
+├── discord/          # optional Python Discord companion (see discord/README.md)
+├── requirements.txt  # Python deps for the Discord companion only
 ├── .cargo/           # project-local Cargo config and aliases
 ├── Justfile          # task runner recipes (just check, just test, ...)
 ├── rustfmt.toml      # formatting rules
