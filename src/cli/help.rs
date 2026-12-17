@@ -14,6 +14,12 @@ COMMANDS:
     sha256 <file>                     SHA-256 of a file
     inspect-elf <file>                Show ELF64 header fields
     inspect-pkg <file>                Show PKG header fields
+    pkg create <dir> <out.pkg> --title-id <CUSA12345> --name <title>
+                                      Build an unsigned dev .pkg from a directory
+                                      [--version 01.00] [--publisher EP0001]
+                                      [--label LABEL] [--force]
+    pkg list <file.pkg>               List files stored in a package
+    pkg verify <file.pkg>             Verify package digests and structure
     inspect-sfo <file>                Show param.sfo metadata entries
     manifest create <dir> <out>       Checksum a backup directory
     manifest verify <dir> <manifest>  Verify a backup directory
@@ -43,6 +49,8 @@ mod tests {
             "sha256",
             "inventory scan",
             "manifest diff",
+            "pkg create",
+            "pkg verify",
         ] {
             assert!(HELP.contains(command), "help is missing {command}");
         }
