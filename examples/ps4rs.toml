@@ -1,0 +1,4 @@
+# Example ps4rs config — copy to ps4rs.toml and edit.
+host = "192.168.1.100"
+port = 8080
+profile = "michal"
