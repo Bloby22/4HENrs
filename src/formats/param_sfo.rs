@@ -152,6 +152,88 @@ impl ParamSfo {
             _ => None,
         }
     }
+
+    /// Serialise entries into a `param.sfo` file.
+    ///
+    /// Entries are written sorted by key (the order PSF readers expect),
+    /// text values are NUL-terminated and every value is padded to a
+    /// 4-byte boundary in the data table. Duplicate or empty keys and keys
+    /// containing NUL are rejected. This is the writer the package builder
+    /// uses to generate `sce_sys/param.sfo` for a homebrew build.
+    pub fn build(entries: &[(String, SfoValue)]) -> Result<Vec<u8>> {
+        if entries.is_empty() {
+            return Err(Error::InvalidFormat("param.sfo needs at least one entry".into()));
+        }
+        let mut sorted: Vec<&(String, SfoValue)> = entries.iter().collect();
+        sorted.sort_by(|a, b| a.0.cmp(&b.0));
+        for pair in sorted.windows(2) {
+            if pair[0].0 == pair[1].0 {
+                return Err(Error::InvalidFormat(format!("duplicate param.sfo key {}", pair[0].0)));
+            }
+        }
+
+        let mut keys = Vec::new();
+        let mut key_offsets = Vec::with_capacity(sorted.len());
+        for (key, _) in &sorted {
+            if key.is_empty() || key.contains('\0') || !key.is_ascii() {
+                return Err(Error::InvalidFormat(format!("invalid param.sfo key {key:?}")));
+            }
+            key_offsets
+                .push(u16::try_from(keys.len()).map_err(|_| {
+                    Error::InvalidFormat("param.sfo key table is too large".into())
+                })?);
+            keys.extend_from_slice(key.as_bytes());
+            keys.push(0);
+        }
+
+        let mut values = Vec::new();
+        let mut index = Vec::with_capacity(sorted.len());
+        for ((_, value), key_offset) in sorted.iter().zip(key_offsets) {
+            let (format, raw): (u16, Vec<u8>) = match value {
+                SfoValue::Text(text) => {
+                    let mut bytes = text.as_bytes().to_vec();
+                    bytes.push(0);
+                    (0x0204, bytes)
+                }
+                SfoValue::Integer(number) => (FMT_INT, number.to_le_bytes().to_vec()),
+                SfoValue::Binary(bytes) => (0x0004, bytes.clone()),
+            };
+            let used = u32::try_from(raw.len())
+                .map_err(|_| Error::InvalidFormat("param.sfo value is too large".into()))?;
+            let allocated = used.div_ceil(4) * 4;
+            let data_offset = u32::try_from(values.len())
+                .map_err(|_| Error::InvalidFormat("param.sfo data table is too large".into()))?;
+            index.push((key_offset, format, used, allocated, data_offset));
+            values.extend_from_slice(&raw);
+            values.resize(values.len() + (allocated - used) as usize, 0);
+        }
+
+        let key_table = HEADER_LEN + sorted.len() * INDEX_ENTRY_LEN;
+        // The data table starts on a 4-byte boundary after the key table.
+        let data_table = (key_table + keys.len()).div_ceil(4) * 4;
+        let to_u32 = |value: usize| {
+            u32::try_from(value)
+                .map_err(|_| Error::InvalidFormat("param.sfo table is too large".into()))
+        };
+        let mut out = Vec::with_capacity(data_table + values.len());
+        out.extend_from_slice(&MAGIC);
+        for field in
+            [0x0001_0100_u32, to_u32(key_table)?, to_u32(data_table)?, to_u32(sorted.len())?]
+        {
+            out.extend_from_slice(&field.to_le_bytes());
+        }
+        for (key_offset, format, used, allocated, data_offset) in index {
+            out.extend_from_slice(&key_offset.to_le_bytes());
+            out.extend_from_slice(&format.to_le_bytes());
+            out.extend_from_slice(&used.to_le_bytes());
+            out.extend_from_slice(&allocated.to_le_bytes());
+            out.extend_from_slice(&data_offset.to_le_bytes());
+        }
+        out.extend_from_slice(&keys);
+        out.resize(data_table, 0);
+        out.extend_from_slice(&values);
+        Ok(out)
+    }
 }
 
 #[cfg(test)]
@@ -195,6 +277,31 @@ mod tests {
         assert_eq!(sfo.get_text("APP_VER"), Some("01.00"));
         assert_eq!(sfo.get("CATEGORY"), Some(&SfoValue::Integer(7)));
         assert_eq!(sfo.get_text("MISSING"), None);
+    }
+
+    #[test]
+    fn build_round_trips_through_parse() {
+        let entries = vec![
+            ("TITLE_ID".to_owned(), SfoValue::Text("CUSA12345".into())),
+            ("APP_VER".to_owned(), SfoValue::Text("01.00".into())),
+            ("CATEGORY".to_owned(), SfoValue::Text("gd".into())),
+            ("ATTRIBUTE".to_owned(), SfoValue::Integer(0)),
+        ];
+        let bytes = ParamSfo::build(&entries).unwrap();
+        let parsed = ParamSfo::parse(&bytes).unwrap();
+        assert_eq!(parsed.get_text("TITLE_ID"), Some("CUSA12345"));
+        assert_eq!(parsed.get_text("APP_VER"), Some("01.00"));
+        assert_eq!(parsed.get_text("CATEGORY"), Some("gd"));
+        assert_eq!(parsed.get("ATTRIBUTE"), Some(&SfoValue::Integer(0)));
+        // Keys come out sorted, whatever order they went in.
+        let keys: Vec<&str> = parsed.entries.iter().map(|entry| entry.key.as_str()).collect();
+        assert_eq!(keys, ["APP_VER", "ATTRIBUTE", "CATEGORY", "TITLE_ID"]);
+        assert!(ParamSfo::build(&[]).is_err());
+        let duplicate = vec![
+            ("TITLE".to_owned(), SfoValue::Text("a".into())),
+            ("TITLE".to_owned(), SfoValue::Text("b".into())),
+        ];
+        assert!(ParamSfo::build(&duplicate).is_err());
     }
 
     #[test]
