@@ -225,6 +225,35 @@ fn run(args: &[String]) -> Result<()> {
             }
             Ok(())
         }
+        ["pkg", "create", dir, out, rest @ ..] => pkg_create(dir, out, rest),
+        ["pkg", "list", path] => {
+            let data = std::fs::read(path)?;
+            let contents = ps4rs::pkg::list_package(&data)?;
+            println!(
+                "pkg content_id={} files={} payload={}",
+                contents.header.content_id,
+                contents.entries.len(),
+                ps4rs::util::size::human_bytes(contents.payload_size())
+            );
+            for entry in &contents.entries {
+                println!("{} {} sha256={}", entry.path, entry.size, entry.sha256);
+            }
+            Ok(())
+        }
+        ["pkg", "verify", path] => {
+            let data = std::fs::read(path)?;
+            let contents = ps4rs::pkg::verify_package(&data)?;
+            println!(
+                "ok: {} verified, {} files, content_id={}",
+                path,
+                contents.entries.len(),
+                contents.header.content_id
+            );
+            Ok(())
+        }
+        ["pkg", ..] => Err(usage_err(
+            "pkg create <dir> <out.pkg> --title-id <CUSA12345> --name <title> | pkg list|verify <file.pkg>",
+        )),
         ["title", ..] => Err(usage_err("title validate <CUSA12345>")),
         ["firmware", ..] => Err(usage_err("firmware compare <a> <b>")),
         ["manifest", ..] => {
@@ -242,4 +271,70 @@ fn read_head(path: &str, limit: usize) -> Result<Vec<u8>> {
     let mut buf = Vec::new();
     File::open(path)?.take(limit as u64).read_to_end(&mut buf)?;
     Ok(buf)
+}
+
+/// `pkg create`: parse flags, pack the directory, refuse to overwrite
+/// an existing package unless `--force` was given.
+fn pkg_create(dir: &str, out: &str, flags: &[&str]) -> Result<()> {
+    let mut title_id: Option<TitleId> = None;
+    let mut name: Option<String> = None;
+    let mut version: Option<String> = None;
+    let mut publisher: Option<String> = None;
+    let mut label: Option<String> = None;
+    let mut force = false;
+    let mut iter = flags.iter();
+    while let Some(flag) = iter.next() {
+        let mut value = |flag: &str| -> Result<String> {
+            iter.next()
+                .map(|v| (*v).to_owned())
+                .ok_or_else(|| usage_err(&format!("pkg create ... {flag} <value>")))
+        };
+        match *flag {
+            "--title-id" => title_id = Some(TitleId::parse(&value(flag)?)?),
+            "--name" => name = Some(value(flag)?),
+            "--version" => version = Some(value(flag)?),
+            "--publisher" => publisher = Some(value(flag)?),
+            "--label" => label = Some(value(flag)?),
+            "--force" => force = true,
+            other => {
+                return Err(Error::InvalidFormat(format!(
+                    "unknown pkg create flag {other:?}, try --help"
+                )))
+            }
+        }
+    }
+    let title_id = title_id.ok_or_else(|| usage_err("pkg create ... --title-id <CUSA12345>"))?;
+    let name = name.ok_or_else(|| usage_err("pkg create ... --name <title>"))?;
+    if Path::new(out).exists() && !force {
+        return Err(Error::InvalidFormat(format!(
+            "{out} already exists (pass --force to overwrite)"
+        )));
+    }
+    let mut spec = ps4rs::pkg::PackageSpec::with_publisher(
+        publisher.as_deref().unwrap_or(ps4rs::pkg::content_id::DEFAULT_PUBLISHER),
+        &title_id,
+        &name,
+        label.as_deref().unwrap_or(&name),
+    )?;
+    if let Some(version) = &version {
+        spec = spec.with_app_version(version)?;
+    }
+    let mut builder = ps4rs::pkg::PkgBuilder::new(spec);
+    builder.add_directory(Path::new(dir))?;
+    let built = builder.build()?;
+    std::fs::write(out, &built.bytes)?;
+    for warning in &built.report.warnings {
+        eprintln!("warning: {warning}");
+    }
+    println!(
+        "wrote {out}: {} files, payload {}, package {} ({})",
+        built.report.file_count(),
+        ps4rs::util::size::human_bytes(built.report.payload_size()),
+        ps4rs::util::size::human_bytes(built.report.total_size),
+        built.report.total_size
+    );
+    println!("content_id={}", built.report.content_id);
+    println!("sha256={}", built.report.sha256);
+    println!("note: unsigned development package (no signing or encryption)");
+    Ok(())
 }
