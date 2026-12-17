@@ -225,6 +225,34 @@ fn run(args: &[String]) -> Result<()> {
             }
             Ok(())
         }
+        ["catalog", "build", dir, out] => {
+            let inventory = ps4rs::inventory::scan(Path::new(dir))?;
+            let catalog = ps4rs::catalog::Catalog::from_inventory(&inventory);
+            std::fs::write(out, catalog.to_json()?)?;
+            println!(
+                "wrote {} entries, {} total to {out}",
+                catalog.entries.len(),
+                ps4rs::util::size::human_bytes(catalog.total_size())
+            );
+            Ok(())
+        }
+        ["catalog", "search", file, query] => {
+            let catalog = load_catalog(file)?;
+            let hits = ps4rs::catalog::search(
+                &catalog,
+                query,
+                &ps4rs::catalog::SearchFilter::default(),
+                0,
+            );
+            print!("{}", ps4rs::catalog::render_hits(&hits));
+            Ok(())
+        }
+        ["catalog", "stats", file] => {
+            let catalog = load_catalog(file)?;
+            print!("{}", ps4rs::catalog::render_stats(&ps4rs::catalog::stats(&catalog)));
+            Ok(())
+        }
+        ["plan", "from-catalog", file, rest @ ..] => plan_from_catalog(file, rest),
         ["pkg", "create", dir, out, rest @ ..] => pkg_create(dir, out, rest),
         ["pkg", "list", path] => {
             let data = std::fs::read(path)?;
@@ -260,6 +288,12 @@ fn run(args: &[String]) -> Result<()> {
             Err(usage_err("manifest create|verify <dir> <file> | manifest diff <old> <new>"))
         }
         ["inventory", ..] => Err(usage_err("inventory scan|duplicates|json <dir>")),
+        ["catalog", ..] => Err(usage_err(
+            "catalog build <dir> <out.json> | catalog search|stats <catalog.json> [query]",
+        )),
+        ["plan", ..] => Err(usage_err(
+            "plan from-catalog <catalog.json> [--mbps N] [--verify]",
+        )),
         ["backup", ..] => Err(usage_err("backup list <dir> | backup rotate <dir> <keep>")),
         [other, ..] => Err(Error::InvalidFormat(format!("unknown command {other:?}, try --help"))),
     }
@@ -336,5 +370,45 @@ fn pkg_create(dir: &str, out: &str, flags: &[&str]) -> Result<()> {
     println!("content_id={}", built.report.content_id);
     println!("sha256={}", built.report.sha256);
     println!("note: unsigned development package (no signing or encryption)");
+    Ok(())
+}
+
+/// Load and validate a catalog JSON file written by `catalog build`.
+fn load_catalog(path: &str) -> Result<ps4rs::catalog::Catalog> {
+    ps4rs::catalog::Catalog::from_json(&std::fs::read_to_string(path)?)
+}
+
+/// `plan from-catalog`: order installable entries, optionally append a
+/// verify job and estimate the total time at `--mbps` megabits/second.
+/// Planning only; nothing is installed.
+fn plan_from_catalog(file: &str, flags: &[&str]) -> Result<()> {
+    let mut mbps: Option<f64> = None;
+    let mut verify = false;
+    let mut iter = flags.iter();
+    while let Some(flag) = iter.next() {
+        match *flag {
+            "--mbps" => {
+                let value =
+                    iter.next().ok_or_else(|| usage_err("plan from-catalog <file> --mbps <N>"))?;
+                mbps = Some(value.parse::<f64>().ok().filter(|v| *v > 0.0).ok_or_else(|| {
+                    Error::InvalidFormat(format!("mbps must be positive: {value:?}"))
+                })?);
+            }
+            "--verify" => verify = true,
+            other => {
+                return Err(Error::InvalidFormat(format!(
+                    "unknown plan flag {other:?}, try --help"
+                )))
+            }
+        }
+    }
+    let catalog = load_catalog(file)?;
+    let mut plan = ps4rs::planner::Plan::from_catalog(&catalog);
+    if verify && !plan.jobs.is_empty() {
+        plan.add_verify_all()?;
+    }
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let bytes_per_second = mbps.map(|v| (v * 1_000_000.0 / 8.0) as u64);
+    print!("{}", plan.render(bytes_per_second));
     Ok(())
 }
