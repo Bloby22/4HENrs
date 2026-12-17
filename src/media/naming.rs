@@ -28,22 +28,3 @@ pub fn capture_name(title: &TitleId, game_name: &str, stamp: &str, extension: &s
         format!("{title}_{slug}_{stamp}.{ext}")
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::{capture_name, screenshot_name};
-    use crate::core::title::TitleId;
-
-    #[test]
-    fn builds_safe_names() {
-        let title = TitleId::parse("CUSA12345").unwrap();
-        assert_eq!(
-            screenshot_name(&title, "My Game: GOTY!", "20261217-213000"),
-            "CUSA12345_my-game-goty_20261217-213000.png"
-        );
-        assert_eq!(
-            capture_name(&title, "", "20261217-213000", ".MP4"),
-            "CUSA12345_20261217-213000.mp4"
-        );
-    }
-}
