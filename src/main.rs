@@ -173,6 +173,33 @@ fn run(args: &[String]) -> Result<()> {
             }
             Ok(())
         }
+        ["manifest", "diff", old, new] => {
+            let before = Manifest::from_text(&std::fs::read_to_string(old)?)?;
+            let after = Manifest::from_text(&std::fs::read_to_string(new)?)?;
+            let diff = ps4rs::core::diff::diff_manifests(&before, &after);
+            print!("{}", diff.render_text());
+            if diff.is_empty() {
+                Ok(())
+            } else {
+                Err(Error::InvalidFormat("manifests differ".into()))
+            }
+        }
+        ["inventory", "scan", dir] => {
+            let inventory = ps4rs::inventory::scan(Path::new(dir))?;
+            print!("{}", ps4rs::inventory::render_text(&inventory));
+            Ok(())
+        }
+        ["inventory", "duplicates", dir] => {
+            let inventory = ps4rs::inventory::scan(Path::new(dir))?;
+            let groups = ps4rs::inventory::duplicates(&inventory)?;
+            print!("{}", ps4rs::inventory::render_duplicates(&groups));
+            Ok(())
+        }
+        ["inventory", "json", dir] => {
+            let inventory = ps4rs::inventory::scan(Path::new(dir))?;
+            println!("{}", ps4rs::inventory::render_json(&inventory)?);
+            Ok(())
+        }
         ["scaffold", name, dir] => {
             let written = ps4rs::core::scaffold::scaffold(name, Path::new(dir))?;
             for path in &written {
@@ -200,7 +227,10 @@ fn run(args: &[String]) -> Result<()> {
         }
         ["title", ..] => Err(usage_err("title validate <CUSA12345>")),
         ["firmware", ..] => Err(usage_err("firmware compare <a> <b>")),
-        ["manifest", ..] => Err(usage_err("manifest create|verify <dir> <file>")),
+        ["manifest", ..] => {
+            Err(usage_err("manifest create|verify <dir> <file> | manifest diff <old> <new>"))
+        }
+        ["inventory", ..] => Err(usage_err("inventory scan|duplicates|json <dir>")),
         ["backup", ..] => Err(usage_err("backup list <dir> | backup rotate <dir> <keep>")),
         [other, ..] => Err(Error::InvalidFormat(format!("unknown command {other:?}, try --help"))),
     }
