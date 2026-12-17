@@ -19,6 +19,10 @@ COMMANDS:
     manifest verify <dir> <manifest>  Verify a backup directory
     backup list <dir>                 List save-backup manifests, newest first
     backup rotate <dir> <keep>        Show which backups keeping N would prune
+    manifest diff <old> <new>         Diff two backup manifests
+    inventory scan <dir>              Summarise a library folder by kind/title
+    inventory duplicates <dir>        Find exact duplicate files (report only)
+    inventory json <dir>              Library inventory as JSON
     scaffold <name> <dir>             Create a starter project
     config init <path>                Write a default ps4rs.toml
     probe <host:port>                 Probe a LAN service banner
@@ -32,7 +36,14 @@ mod tests {
 
     #[test]
     fn help_lists_every_command() {
-        for command in ["manifest create", "inspect-sfo", "backup rotate", "sha256"] {
+        for command in [
+            "manifest create",
+            "inspect-sfo",
+            "backup rotate",
+            "sha256",
+            "inventory scan",
+            "manifest diff",
+        ] {
             assert!(HELP.contains(command), "help is missing {command}");
         }
     }
