@@ -1,8 +1,9 @@
 //! `ps4rs` command line interface.
 //!
-//! Argument parsing is hand-rolled so the whole crate stays free of
-//! external dependencies.
+//! Argument parsing is hand-rolled; the library packages (sha2, serde,
+//! walkdir, ...) live behind the `util`, `report` and `fs` modules.
 
+use ps4rs::cli::HELP;
 use ps4rs::core::checksum::{crc32, fnv1a64_reader};
 use ps4rs::core::config::Config;
 use ps4rs::core::elf::ElfHeader;
@@ -16,27 +17,6 @@ use std::cmp::Ordering;
 use std::fs::File;
 use std::path::Path;
 use std::process::ExitCode;
-
-const HELP: &str = "\
-ps4rs — Rust toolkit for PS4 homebrew development
-
-USAGE:
-    ps4rs <command> [args]
-
-COMMANDS:
-    title validate <CUSA12345>        Validate a title ID
-    firmware compare <a> <b>          Compare firmware versions
-    checksum <file>                   FNV-1a and CRC-32 of a file
-    inspect-elf <file>                Show ELF64 header fields
-    inspect-pkg <file>                Show PKG header fields
-    manifest create <dir> <out>       Checksum a backup directory
-    manifest verify <dir> <manifest>  Verify a backup directory
-    scaffold <name> <dir>             Create a starter project
-    config init <path>                Write a default ps4rs.toml
-    probe <host:port>                 Probe a LAN service banner
-    --help                            Show this help
-    --version                         Show version
-";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -88,7 +68,13 @@ fn run(args: &[String]) -> Result<()> {
         ["checksum", path] => {
             let data = std::fs::read(path)?;
             let fnv = fnv1a64_reader(&data[..])?;
-            println!("fnv1a64={fnv:016x} crc32={:08x} size={}", crc32(&data), data.len());
+            println!(
+                "fnv1a64={fnv:016x} crc32={:08x} sha256={} size={} ({})",
+                crc32(&data),
+                ps4rs::util::digest::sha256_hex(&data),
+                data.len(),
+                ps4rs::util::size::human_bytes(u64::try_from(data.len()).unwrap_or(u64::MAX))
+            );
             Ok(())
         }
         ["inspect-elf", path] => {
@@ -144,6 +130,49 @@ fn run(args: &[String]) -> Result<()> {
                 Err(Error::InvalidFormat(format!("{} problem(s) found", problems.len())))
             }
         }
+        ["sha256", path] => {
+            let file = File::open(path)?;
+            println!("{}", ps4rs::util::digest::sha256_hex_reader(file)?);
+            Ok(())
+        }
+        ["inspect-sfo", path] => {
+            let sfo = ps4rs::formats::param_sfo::ParamSfo::parse(&std::fs::read(path)?)?;
+            println!("param.sfo version={:#010x} entries={}", sfo.version, sfo.entries.len());
+            for entry in &sfo.entries {
+                println!("{}={}", entry.key, entry.value);
+            }
+            Ok(())
+        }
+        ["backup", "list", dir] => {
+            let backups = ps4rs::fs::backup::list_backups(Path::new(dir))?;
+            if backups.is_empty() {
+                println!("no .ps4manifest backups in {dir}");
+            }
+            for backup in &backups {
+                println!(
+                    "{} ({})",
+                    backup.path.display(),
+                    ps4rs::util::size::human_bytes(backup.size)
+                );
+            }
+            Ok(())
+        }
+        ["backup", "rotate", dir, keep] => {
+            let keep: usize = keep
+                .parse()
+                .map_err(|_| Error::InvalidFormat(format!("keep must be a number: {keep:?}")))?;
+            let backups = ps4rs::fs::backup::list_backups(Path::new(dir))?;
+            let prune = ps4rs::fs::backup::rotation_plan(&backups, keep);
+            println!(
+                "{} backup(s), keeping {keep} newest, {} would be pruned (dry run, nothing deleted):",
+                backups.len(),
+                prune.len()
+            );
+            for path in &prune {
+                println!("would prune {}", path.display());
+            }
+            Ok(())
+        }
         ["scaffold", name, dir] => {
             let written = ps4rs::core::scaffold::scaffold(name, Path::new(dir))?;
             for path in &written {
@@ -172,6 +201,7 @@ fn run(args: &[String]) -> Result<()> {
         ["title", ..] => Err(usage_err("title validate <CUSA12345>")),
         ["firmware", ..] => Err(usage_err("firmware compare <a> <b>")),
         ["manifest", ..] => Err(usage_err("manifest create|verify <dir> <file>")),
+        ["backup", ..] => Err(usage_err("backup list <dir> | backup rotate <dir> <keep>")),
         [other, ..] => Err(Error::InvalidFormat(format!("unknown command {other:?}, try --help"))),
     }
 }
