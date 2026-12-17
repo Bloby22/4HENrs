@@ -2,6 +2,8 @@
 //!
 //! This module only opens a TCP connection, optionally reads a short banner
 //! and closes again. It never sends payloads or commands.
+pub mod discovery;
+
 use crate::core::error::{Error, Result};
 use std::io::Read;
 use std::net::{IpAddr, SocketAddr, TcpStream, ToSocketAddrs};
