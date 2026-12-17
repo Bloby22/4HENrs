@@ -1,0 +1,10 @@
+# Project-local Cargo configuration.
+# Keep this portable: no machine-specific paths or targets here.
+
+[term]
+color = "auto"
+
+[alias]
+t = "test"
+c = "check --all-targets"
+lint = "clippy --all-targets -- -D warnings"
