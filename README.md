@@ -26,7 +26,7 @@
 | --- | --- |
 | 🏷️ Title IDs | Parse and validate IDs like `CUSA12345` |
 | 🔢 Firmware | Parse and compare versions like `9.00` vs `11.00` |
-| 📦 Formats | Inspect ELF64, plaintext PKG headers and `param.sfo` metadata |
+| 📦 Packages | Build, list and verify unsigned dev `.pkg` files; inspect ELF64, PKG headers and `param.sfo` |
 | 🔐 Checksums | FNV-1a, CRC-32 and SHA-256 (`sha2`) for console files |
 | 🗄️ Backups | List save-backup manifests and plan rotation (dry run) |
 | 🧾 Reports | Trophy lists as JSON (`serde` / `serde_json`) |
@@ -37,7 +37,7 @@
 
 - **6 direct packages** — `sha2`, `hex`, `base64`, `serde`, `serde_json`, `walkdir`
 - **`unsafe` forbidden** and Clippy pedantic lints enabled
-- **39 tests** covering the library and the CLI
+- **78 tests** covering the library and the CLI
 
 ## 🚀 Quick start
 
@@ -60,6 +60,9 @@ ps4rs checksum <file>
 ps4rs sha256 <file>
 ps4rs inspect-elf <file>
 ps4rs inspect-pkg <file>
+ps4rs pkg create <dir> <out.pkg> --title-id CUSA12345 --name "My Homebrew"
+ps4rs pkg list <file.pkg>
+ps4rs pkg verify <file.pkg>
 ps4rs inspect-sfo <file>
 ps4rs manifest create <dir> <out.ps4manifest>
 ps4rs manifest verify <dir> <in.ps4manifest>
@@ -68,6 +71,39 @@ ps4rs backup rotate <dir> <keep>
 ps4rs scaffold <name> <dir>
 ps4rs config init <path>
 ps4rs probe <host:port>
+```
+
+## 🗂️ Layout
+
+```text
+4HEN-RS/
+├── src/
+│   ├── lib.rs        # crate root, re-exports core + net
+│   ├── main.rs       # the `ps4rs` command line binary
+│   ├── cli/          # --help text and output formatting
+│   ├── console/      # model numbers (CUH-xxxx), storage capacity reports
+│   ├── core/         # title IDs, firmware, ELF/PKG headers, checksums,
+│   │                 # save manifests, trophies, config, logs, scaffolding
+│   ├── diagnostics/  # health checks and installed-title inventory
+│   ├── formats/      # param.sfo metadata reader
+│   ├── fs/           # directory walks (walkdir), backup rotation plans
+│   ├── media/        # screenshot PNG headers and capture file naming
+│   ├── net/          # LAN probing (TCP banner) + subnet discovery helpers
+│   ├── paths/        # backup folder layout, safe relative paths
+│   ├── report/       # JSON reports (serde / serde_json)
+│   ├── text/         # slugs, whitespace, character-safe truncation
+│   ├── time/         # durations and UTC file-name timestamps
+│   └── util/         # SHA-256 (sha2), hex/base64, human-readable sizes
+├── tests/            # integration and CLI smoke tests
+├── docs/             # architecture, config, development, formats, roadmap
+├── config/           # default.toml (tracked) + local.toml (ignored)
+├── examples/         # example config and manifests
+├── .cargo/           # project-local Cargo config and aliases
+├── Justfile          # task runner recipes (just check, just test, ...)
+├── rustfmt.toml      # formatting rules
+├── Cargo.toml
+├── LICENSE           # GPL-3.0-or-later
+└── .github/workflows/ci.yml
 ```
 
 ## 📚 Documentation
