@@ -2,7 +2,7 @@
 
 ## 0.1 (this structure)
 
-- [x] Single package, everything under `src/` (core / net / cli), std-only
+- [x] Single package, everything under `src/` subfolders (cli / core / formats / fs / net / report / util)
 - [x] `docs/`, `config/`, `.cargo/`, `Justfile`, `rustfmt.toml`, GPL licence
 - [x] Title ID and firmware version handling
 - [x] ELF64 and PKG header inspection
@@ -13,9 +13,10 @@
 
 ## Next
 
-- [ ] `param.sfo` metadata reader for homebrew packages you built
-- [ ] Save backup rotation (keep N newest manifests)
-- [ ] Trophy list import/export as JSON
+- [x] `param.sfo` metadata reader for homebrew packages you built
+- [x] Save backup rotation planning (keep N newest manifests, dry run)
+- [x] Trophy list import/export as JSON
+- [x] LAN subnet candidate listing (probing stays explicit, one target)
 - [ ] mDNS discovery of consoles on the LAN
 - [ ] Shell completions for the CLI
 
