@@ -4,6 +4,7 @@
 
 pub mod checksum;
 pub mod config;
+pub mod diff;
 pub mod elf;
 pub mod error;
 pub mod firmware;
