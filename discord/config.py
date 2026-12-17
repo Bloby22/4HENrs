@@ -1,9 +1,3 @@
-"""Configuration for the 4HEN-RS Discord companion.
-
-The bot token is read from the environment only.  Never commit a real
-token; copy ``discord/.env.example`` to ``discord/.env`` locally instead.
-"""
-
 from __future__ import annotations
 
 import os
