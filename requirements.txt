@@ -1,0 +1,4 @@
+# Python dependencies for the optional Discord companion in discord/.
+# The Rust toolkit itself has no Python dependency.
+discord.py>=2.3,<3.0
+python-dotenv>=1.0,<2.0
