@@ -1,0 +1,30 @@
+# File formats
+
+## Save manifest (`.ps4manifest`)
+
+```text
+# ps4rs-manifest v1
+<fnv1a64-hex>\t<size-bytes>\t<relative/path>
+```
+
+Paths use `/` separators and are sorted. FNV-1a is an integrity check for
+your own backups, not a security signature.
+
+## Config (`ps4rs.toml`)
+
+Flat `key = "value"` subset of TOML:
+
+```toml
+host = "192.168.1.100"
+port = 8080
+profile = "default"
+```
+
+Unknown keys are preserved verbatim.
+
+## Headers inspected
+
+- **ELF64**: magic, class, endianness, `e_type`, `e_machine`, entry point,
+  program/section header counts.
+- **PKG**: `\x7fCNT` magic, type, file/entry counts, body offset/size and
+  the plaintext content ID (from which the title ID is derived).
