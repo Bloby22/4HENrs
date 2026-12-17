@@ -1,0 +1,6 @@
+/target
+**/*.rs.bk
+*.ps4manifest
+/ps4rs.toml
+config/local.toml
+.DS_Store
