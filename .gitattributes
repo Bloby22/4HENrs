@@ -1,27 +1,28 @@
 # Normalize line endings for text files.
 * text=auto eol=lf
 
-# 4HENrs is a Rust project: make sure GitHub Linguist detects the
-# Rust sources in src/ and tests/ as the repository language.
-*.rs text linguist-language=Rust linguist-detectable=true
-src/**/*.rs linguist-language=Rust linguist-detectable=true
-tests/**/*.rs linguist-language=Rust linguist-detectable=true
+# 4HENrs is a Rust project with a Python Discord helper:
+# make sure GitHub Linguist detects both languages.
+*.rs linguist-language=Rust linguist-detectable=true
+*.py linguist-language=Python linguist-detectable=true
 
 # Configuration files keep their own language.
-*.toml text linguist-language=TOML
-Cargo.toml linguist-language=TOML
+*.toml linguist-language=TOML linguist-detectable=true
+Justfile linguist-language=Just linguist-detectable=true
+Makefile linguist-language=Makefile linguist-detectable=true
 
-# Documentation and the optional Discord helper are not the main
-# language of this repository, so keep them out of the stats.
-*.md linguist-documentation
-docs/** linguist-documentation
-examples/** linguist-documentation
-discord/** linguist-documentation
-requirements.txt linguist-documentation
+# Documentation is not source code, so keep it out of the stats.
+# Note: do not mark discord/ as documentation, the Python
+# sources in there must stay detectable.
+*.md linguist-documentation=true
+docs/*.md linguist-documentation=true
+examples/* linguist-documentation=true
+discord/*.md linguist-documentation=true
+requirements.txt linguist-documentation=true
 
 # Generated files are not hand-written source.
-Cargo.lock linguist-generated
-*.lock linguist-generated
+Cargo.lock linguist-generated=true
+*.lock linguist-generated=true
 
 # Binary console and image artifacts.
 *.png binary
