@@ -28,3 +28,9 @@ Unknown keys are preserved verbatim.
   program/section header counts.
 - **PKG**: `\x7fCNT` magic, type, file/entry counts, body offset/size and
   the plaintext content ID (from which the title ID is derived).
+
+## `param.sfo` (PSF)
+
+Plaintext metadata written by a homebrew build: `\0PSF` magic, a key
+table and a data table. `ps4rs inspect-sfo <file>` prints every entry;
+text values are shown as text, 32-bit integers as numbers.
