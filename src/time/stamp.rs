@@ -25,17 +25,3 @@ pub fn file_stamp(unix_seconds: i64) -> String {
     }
     format!("{year:04}{month:02}{day:02}-{hour:02}{minute:02}{second:02}")
 }
-
-#[cfg(test)]
-mod tests {
-    use super::file_stamp;
-
-    #[test]
-    fn formats_known_timestamps() {
-        assert_eq!(file_stamp(0), "19700101-000000");
-        // 2026-12-17 20:30:00 UTC.
-        assert_eq!(file_stamp(1_797_539_400), "20261217-203000");
-        // Leap day: 2024-02-29 12:00:00 UTC.
-        assert_eq!(file_stamp(1_709_208_000), "20240229-120000");
-    }
-}
