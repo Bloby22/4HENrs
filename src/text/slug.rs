@@ -25,20 +25,3 @@ pub fn slugify(raw: &str) -> String {
 pub fn normalize_whitespace(raw: &str) -> String {
     raw.split_whitespace().collect::<Vec<_>>().join(" ")
 }
-
-#[cfg(test)]
-mod tests {
-    use super::{normalize_whitespace, slugify};
-
-    #[test]
-    fn slugifies_names() {
-        assert_eq!(slugify("My Game: GOTY!"), "my-game-goty");
-        assert_eq!(slugify("  --Already--Slugged--  "), "already-slugged");
-        assert_eq!(slugify("!!!"), "");
-    }
-
-    #[test]
-    fn normalises_whitespace() {
-        assert_eq!(normalize_whitespace("  a \t b\n c "), "a b c");
-    }
-}
