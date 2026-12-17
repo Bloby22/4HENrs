@@ -4,3 +4,5 @@
 /ps4rs.toml
 config/local.toml
 .DS_Store
+discord/.env
+__pycache__/
