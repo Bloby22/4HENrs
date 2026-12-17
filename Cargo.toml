@@ -12,6 +12,12 @@ name = "ps4rs"
 path = "src/main.rs"
 
 [dependencies]
+base64 = "0.22"
+hex = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+walkdir = "2"
 
 [lints.rust]
 unsafe_code = "forbid"
