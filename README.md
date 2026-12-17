@@ -1,25 +1,55 @@
-# ps4rs
+<div align="center">
 
-A large Rust toolkit structure for PlayStation 4 homebrew **development and
-console management** — written in Rust (`rs`), named for the PS4.
+# 🎮 4HEN-RS
 
-> Scope: developer utilities only. ps4rs inspects files you already have,
-> organises your own save backups, validates homebrew project metadata and
-> probes services on your own LAN. It contains **no exploit, no HEN payload,
-> no decryption keys and no DRM circumvention**.
+**A Rust toolkit for PS4 homebrew development and console management.**
 
-## Build and test
+[![CI](https://github.com/Bloby22/4HEN-RS/actions/workflows/ci.yml/badge.svg)](https://github.com/Bloby22/4HEN-RS/actions/workflows/ci.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![Rust](https://img.shields.io/badge/rust-1.84%2B-orange.svg?logo=rust)](https://www.rust-lang.org)
+[![Version](https://img.shields.io/badge/version-0.1.0-informational.svg)](Cargo.toml)
+[![Dependencies](https://img.shields.io/badge/dependencies-0-success.svg)](Cargo.toml)
+[![Unsafe](https://img.shields.io/badge/unsafe-forbidden-red.svg)](Cargo.toml)
+[![Last commit](https://img.shields.io/github/last-commit/Bloby22/4HEN-RS.svg)](https://github.com/Bloby22/4HEN-RS/commits/main)
+[![Stars](https://img.shields.io/github/stars/Bloby22/4HEN-RS.svg?style=social)](https://github.com/Bloby22/4HEN-RS/stargazers)
+
+</div>
+
+> **Scope:** developer utilities only. 4HEN-RS inspects files you already
+> have, organises your own save backups, validates homebrew project metadata
+> and probes services on your own LAN. It contains **no exploit, no HEN
+> payload, no decryption keys and no DRM circumvention**.
+
+## ✨ Features
+
+| Area | What it does |
+| --- | --- |
+| 🏷️ Title IDs | Parse and validate IDs like `CUSA12345` |
+| 🔢 Firmware | Parse and compare versions like `9.00` vs `11.00` |
+| 📦 Formats | Inspect ELF64 and plaintext PKG headers |
+| 🔐 Checksums | FNV-1a and CRC-32 for console files |
+| 💾 Saves | Create and verify save-backup manifests |
+| 🏆 Trophies | Parse trophy records |
+| 🛠️ Scaffolding | Generate a homebrew project skeleton |
+| 🌐 LAN probe | Read-only TCP connect + banner check on your own network |
+
+- **Zero external dependencies** — builds with the Rust standard library only
+- **`unsafe` forbidden** and Clippy pedantic lints enabled
+- **26 tests** covering the library and the CLI
+
+## 🚀 Quick start
 
 ```sh
+git clone https://github.com/Bloby22/4HEN-RS.git
+cd 4HEN-RS
 cargo test
 cargo run -- --help
 # or, with just:  just check
 ```
 
-No external dependencies: the whole crate builds with the Rust standard
-library only.
+Requires Rust **1.84+** (edition 2021).
 
-## Commands
+## 💻 Commands
 
 ```text
 ps4rs title validate CUSA12345
@@ -34,6 +64,36 @@ ps4rs config init <path>
 ps4rs probe <host:port>
 ```
 
-## License
+## 🗂️ Layout
 
-GPL-3.0-or-later — see `LICENSE`.
+```text
+4HEN-RS/
+├── src/
+│   ├── lib.rs        # crate root, re-exports core + net
+│   ├── main.rs       # the `ps4rs` command line binary
+│   ├── core/         # title IDs, firmware, ELF/PKG headers, checksums,
+│   │                 # save manifests, trophies, config, logs, scaffolding
+│   └── net/          # LAN service probing (TCP connect + banner read)
+├── tests/            # integration and CLI smoke tests
+├── docs/             # architecture, config, development, formats, roadmap
+├── config/           # default.toml (tracked) + local.toml (ignored)
+├── examples/         # example config and manifests
+├── .cargo/           # project-local Cargo config and aliases
+├── Justfile          # task runner recipes (just check, just test, ...)
+├── rustfmt.toml      # formatting rules
+├── Cargo.toml
+├── LICENSE           # GPL-3.0-or-later
+└── .github/workflows/ci.yml
+```
+
+## 📚 Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Configuration](docs/CONFIG.md)
+- [Development](docs/DEVELOPMENT.md)
+- [Formats](docs/FORMATS.md)
+- [Roadmap](docs/ROADMAP.md)
+
+## 📄 License
+
+GPL-3.0-or-later — see [`LICENSE`](LICENSE).
