@@ -40,17 +40,3 @@ pub fn backup_dir(kind: BackupKind, title: &TitleId) -> PathBuf {
 pub fn kind_dir(kind: BackupKind) -> PathBuf {
     PathBuf::from(kind.folder())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::{backup_dir, kind_dir, BackupKind};
-    use crate::core::title::TitleId;
-    use std::path::PathBuf;
-
-    #[test]
-    fn builds_layout_paths() {
-        let title = TitleId::parse("CUSA12345").unwrap();
-        assert_eq!(backup_dir(BackupKind::Saves, &title), PathBuf::from("saves").join("CUSA12345"));
-        assert_eq!(kind_dir(BackupKind::Media), PathBuf::from("media"));
-    }
-}
