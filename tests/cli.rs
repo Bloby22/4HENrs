@@ -45,3 +45,48 @@ fn scaffold_and_manifest_commands() {
     assert!(ok && text.contains("ok:"));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn pkg_create_list_verify_commands() {
+    let dir = std::env::temp_dir().join(format!("ps4rs-pkg-cli-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let app = dir.join("app");
+    std::fs::create_dir_all(app.join("sce_sys")).unwrap();
+    std::fs::write(app.join("eboot.bin"), b"\x7fELF homebrew").unwrap();
+    std::fs::write(app.join("sce_sys/icon0.png"), b"png").unwrap();
+    let out = dir.join("my-homebrew.pkg");
+    let (ok, text) = ps4rs(&[
+        "pkg",
+        "create",
+        app.to_str().unwrap(),
+        out.to_str().unwrap(),
+        "--title-id",
+        "CUSA12345",
+        "--name",
+        "My Homebrew",
+    ]);
+    assert!(ok, "{text}");
+    assert!(text.contains("EP0001-CUSA12345_00-MY_HOMEBREW00000"), "{text}");
+    assert!(out.exists());
+
+    // Refuses to overwrite without --force.
+    let (ok, _) = ps4rs(&[
+        "pkg",
+        "create",
+        app.to_str().unwrap(),
+        out.to_str().unwrap(),
+        "--title-id",
+        "CUSA12345",
+        "--name",
+        "My Homebrew",
+    ]);
+    assert!(!ok);
+
+    let (ok, text) = ps4rs(&["pkg", "list", out.to_str().unwrap()]);
+    assert!(ok && text.contains("eboot.bin") && text.contains("sce_sys/param.sfo"), "{text}");
+    let (ok, text) = ps4rs(&["pkg", "verify", out.to_str().unwrap()]);
+    assert!(ok && text.contains("ok:"), "{text}");
+    let (ok, text) = ps4rs(&["inspect-pkg", out.to_str().unwrap()]);
+    assert!(ok && text.contains("CUSA12345"), "{text}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
