@@ -23,6 +23,12 @@ impl TitleId {
         }
     }
 
+    /// Build from a string the caller has already validated as `CUSA12345`
+    /// shaped (used for the title ID embedded in a validated content ID).
+    pub(crate) fn from_validated(raw: &str) -> Self {
+        Self(raw.to_owned())
+    }
+
     /// The four-letter prefix, e.g. `CUSA`.
     #[must_use]
     pub fn prefix(&self) -> &str {
