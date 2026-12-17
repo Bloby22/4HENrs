@@ -8,7 +8,7 @@ use walkdir::WalkDir;
 /// followed, so a backup tree cannot escape through a link.
 pub fn collect_files(root: &Path) -> Result<Vec<PathBuf>> {
     let mut files = Vec::new();
-    for entry in WalkDir::new(root).follow_links(false).sort_by_file_name( {
+    for entry in WalkDir::new(root).follow_links(false).sort_by_file_name() {
         let entry = entry.map_err(|err| {
             crate::core::error::Error::Io(
                 err.into_io_error().unwrap_or_else(|| std::io::Error::other("walk failed")),
