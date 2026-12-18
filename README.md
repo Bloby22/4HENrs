@@ -81,6 +81,22 @@ ps4rs probe <host:port>
 - [Formats](docs/FORMATS.md)
 - [Roadmap](docs/ROADMAP.md)
 
+## ⚠️ Disclaimer
+
+4HENrs is an independent, unofficial project. It is not affiliated with,
+endorsed by, or sponsored by Sony Interactive Entertainment. PlayStation and
+PS4 are trademarks of their respective owners.
+
+This software is provided for homebrew development, research, and managing
+your own files and console. Use it only with content and hardware you own or
+are authorized to use, and keep backups of anything important. Packages
+created by 4HENrs are unsigned development packages, not retail-installable
+PS4 packages.
+
+The software is provided "as is", without warranty of any kind. The authors
+are not responsible for data loss, console problems, or other damage resulting
+from its use. You use 4HENrs entirely at your own risk.
+
 ## 📄 License
 
 GPL-3.0-or-later — see [`LICENSE`](LICENSE).
